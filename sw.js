@@ -1,7 +1,7 @@
 /* Business Tour 3D service worker.
    Chạy được cả khi đặt ở gốc site (sw.js — bản GitHub Pages)
    lẫn trong assets/ (bản xem trước). */
-const CACHE = "business-tour-3d-v4";
+const CACHE = "business-tour-3d-v5";
 const scope = self.registration.scope;
 const url = (p) => new URL(p, scope).href;
 const CORE = [
