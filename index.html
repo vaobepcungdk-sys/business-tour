@@ -265,7 +265,7 @@ input,select{font-family:inherit;min-height:44px}
           <input id="roomCodeInput" maxlength="6" placeholder="VD: K7QX2M" autocomplete="off"
             style="text-transform:uppercase;letter-spacing:.25em;font-weight:800;text-align:center;font-size:20px"></div>
         <button class="btn gold bigstart" id="btnJoinRoom">🚪 Vào phòng bằng mã</button>
-        <p class="note" id="onlineNote">Chủ phòng chọn 2, 3 hoặc 4 người trước khi tạo. Ghế còn trống khi bắt đầu máy sẽ ngồi thay. Mất kết nối giữa ván thì vào lại đúng mã là về ghế cũ.</p>
+        <p class="note" id="onlineNote">Chủ phòng chọn 2, 3 hoặc 4 người trước khi tạo. Ghế trống không tự thêm máy — chỉ thêm khi chủ phòng bật tùy chọn bù ghế. Mất kết nối giữa ván thì vào lại đúng mã là về ghế cũ.</p>
       </div>
       <div id="lobbyBox" hidden>
         <div class="note" id="lobbyTitle" style="text-align:center;margin:0">Mã phòng của anh — gửi cho bạn nhập vào:</div>
@@ -275,6 +275,8 @@ input,select{font-family:inherit;min-height:44px}
           <button class="btn gold" id="btnCopyCode">📋 Sao chép mã</button>
           <button class="btn ghost" id="btnLeaveRoom">Rời phòng</button>
         </div>
+        <label class="note" id="fillBotsRow" style="display:flex;gap:8px;align-items:center;justify-content:center;cursor:pointer">
+          <input type="checkbox" id="chkFillBots"> Thêm máy bù ghế trống (mặc định tắt — phòng mấy người thật thì đúng bấy nhiêu nhân vật)</label>
         <button class="btn primary bigstart" id="btnStartOnline" hidden>▶ Bắt đầu ván</button>
         <p class="note" id="lobbyStatus"></p>
       </div>
@@ -2139,7 +2141,11 @@ if(!window.THREE||window.B3)return;
  let diceRolling=false,diceVals=[1,1];
  const DICE_ROT={1:[0,0],2:[0,Math.PI],3:[-Math.PI/2,0],4:[Math.PI/2,0],5:[0,-Math.PI/2],6:[0,Math.PI/2]};
  /* trục x quay đưa mặt +y(1)/-y(6)/+z(2)/-z(5) lên trên; mặt 3/4 xoay trục z */
- const DICE_EULER={1:[0,0,0],6:[Math.PI,0,0],2:[Math.PI/2,0,0],5:[-Math.PI/2,0,0],3:[0,0,-Math.PI/2],4:[0,0,Math.PI/2]};
+ /* FACE_ORDER +x=3,-x=4,+y=1,-y=6,+z=2,-z=5: euler đưa đúng mặt giá trị lên trên
+    (bản cũ hoán đổi 2<->5 và 3<->4 nên mặt trên bàn lệch số đã tung) */
+ const DICE_EULER={1:[0,0,0],6:[Math.PI,0,0],2:[-Math.PI/2,0,0],5:[Math.PI/2,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2]};
+ const DICE_QUAT={};for(const v in DICE_EULER){const e=DICE_EULER[v];
+  DICE_QUAT[v]=new THREE.Quaternion().setFromEuler(new THREE.Euler(e[0],e[1],e[2]));}
  animators.push((t,dt)=>{
   const canRoll=!preview&&typeof G!=="undefined"&&G&&!busy&&G.winnerId===null&&
    ((G.awaitingRoll&&!G.pending)||(G.pending&&G.pending.kind==="islandChoice"))&&isMine(actorOf(G));
@@ -2148,13 +2154,12 @@ if(!window.THREE||window.B3)return;
    m.emissiveIntensity=canRoll?0.35+0.25*Math.sin(t*6):0;}));
   diceMeshes.forEach((d,i)=>{
    if(diceRolling){
-    d.rotation.x+=dt*11;d.rotation.y+=dt*13;d.rotation.z+=dt*7;
+    d.rotateX(dt*11);d.rotateY(dt*13);d.rotateZ(dt*7);
     d.position.y=0.5+Math.abs(Math.sin(t*9+i*2))*0.55;
    }else{
-    const e=DICE_EULER[diceVals[i]];
-    d.rotation.x+=(e[0]-d.rotation.x)*Math.min(1,dt*10);
-    d.rotation.y+=(e[1]-d.rotation.y)*Math.min(1,dt*10);
-    d.rotation.z+=(e[2]-d.rotation.z)*Math.min(1,dt*10);
+    const target=DICE_QUAT[diceVals[i]]||DICE_QUAT[1];
+    d.quaternion.slerp(target,Math.min(1,dt*16));
+    if(d.quaternion.angleTo(target)<0.01)d.quaternion.copy(target);
     d.position.y=0.5+Math.sin(t*2+i*1.7)*0.03;}});});
 
  /* ----- quân cờ người chơi ----- */
@@ -2221,18 +2226,25 @@ if(!window.THREE||window.B3)return;
   Object.values(pawns).forEach(pawn=>{
    if(!pawn.group.visible)return;
    const pos=pawn.group.position;
-   const dx=pawn.target.x-pos.x,dz=pawn.target.z-pos.z;
+   if(!pawn.init){pos.copy(pawn.target);pawn.init=true;return;}
+   let dest=pawn.target;
+   if(pawn.queue&&pawn.queue.length){
+    const w=tileWorld(pawn.queue[0]),off=pawn.off||[0,0];
+    dest={x:w.x+off[0],z:w.z+off[1]};}
+   const dx=dest.x-pos.x,dz=dest.z-pos.z;
    const d=Math.hypot(dx,dz);
-   if(!pawn.init||d>4.5){pos.copy(pawn.target);pawn.init=true;return;} /* ván mới/vào giữa ván: về đúng ô ngay */
    if(d>0.015){
-    const step=Math.min(d,dt*3.4);
+    const step=Math.min(d,dt*6.5);
     pos.x+=dx/d*step;pos.z+=dz/d*step;
     const targetRot=Math.atan2(dx,dz);
     let dr=targetRot-pawn.group.rotation.y;
     while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;
     pawn.group.rotation.y+=dr*Math.min(1,dt*10);
     pos.y=0.2+Math.abs(Math.sin(t*10))*0.16;
-   }else pos.y=0.2+Math.sin(t*2.4+pawn.target.x)*0.03;});});
+    if(step>=d&&pawn.queue&&pawn.queue.length)pawn.tile=pawn.queue.shift();
+   }else{
+    if(pawn.queue&&pawn.queue.length)pawn.tile=pawn.queue.shift();
+    pos.y=0.2+Math.sin(t*2.4+pawn.target.x)*0.03;}});});
 
  /* ----- nhà / khách sạn / landmark / cờ chủ ----- */
  const dynGroup=new THREE.Group();scene.add(dynGroup);
@@ -2350,12 +2362,21 @@ if(!window.THREE||window.B3)return;
  function sync(s){
   if(!s)return;
   lastState=s;
+  if(s.lastDice&&!diceRolling)diceVals=s.lastDice;
   syncDynamic(s);
   s.players.forEach(p=>{
    const pawn=ensurePawn(p);
    pawn.group.visible=!p.bankrupt;
    const w=tileWorld(p.pos),off=PAWN_OFF[p.id%4];
-   pawn.target.set(w.x+off[0],0.2,w.z+off[1]);});
+   pawn.target.set(w.x+off[0],0.2,w.z+off[1]);
+   pawn.off=off;
+   if(pawn.tile===undefined){pawn.tile=p.pos;pawn.queue=[];}
+   const queuedEnd=pawn.queue.length?pawn.queue[pawn.queue.length-1]:pawn.tile;
+   if(queuedEnd!==p.pos){
+    const fwd=(p.pos-queuedEnd+32)%32;
+    if(fwd>=1&&fwd<=12){for(let k=1;k<=fwd;k++)pawn.queue.push((queuedEnd+k)%32);}
+    else if(fwd>=29){for(let k=1;k<=32-fwd;k++)pawn.queue.push((queuedEnd-k+32)%32);}
+    else{pawn.queue=[];pawn.tile=p.pos;pawn.init=false;}}});
   const actor=s.pending?s.players[s.pending.playerId]:s.players[s.turn];
   tileTopMats.forEach(m=>{if(m){m.emissive=new THREE.Color(0x000000);m.emissiveIntensity=0;}});
   if(actor){const w=tileWorld(actor.pos),off=PAWN_OFF[actor.id%4];
@@ -2708,17 +2729,21 @@ function renderLobby(){
     PLAYER_EMOJI[i]+" "+esc(s.name)+(s.token===NET.token?" (anh)":"")+
     '<span class="tag '+(online?"on":"")+'">'+(i===0?"👑 Chủ phòng":online?"● Đang trong phòng":"○ Mất kết nối")+"</span></div>");}
   else rows.push('<div class="seatrow"><span class="dot" style="background:'+PLAYER_COLORS[i]+'"></span>'+
-   PLAYER_EMOJI[i]+" Ghế trống"+'<span class="tag">🤖 Máy ngồi thay</span></div>');}
+   PLAYER_EMOJI[i]+" Ghế trống"+'<span class="tag">Ghế trống</span></div>');}
  $("seatList").innerHTML=rows.join("");
- if(NET.role==="host")$("btnStartOnline").textContent="▶ Bắt đầu ván "+NET.capacity+" người";
+ if(NET.role==="host"){const humans=NET.seats.filter(Boolean).length;
+  const fill=$("chkFillBots")&&$("chkFillBots").checked;
+  $("btnStartOnline").textContent="▶ Bắt đầu ván "+(fill?NET.capacity:humans)+" người";}
 }
 function startOnlineGame(){
  if(NET.role!=="host")return;
+ const fillBots=$("chkFillBots")&&$("chkFillBots").checked;
  const setups=[];
  for(let i=0;i<NET.capacity;i++){
   const s=NET.seats[i];
   if(s)setups.push({name:s.name,kind:"human",key:s.token});
-  else setups.push({name:AI_NAMES[i-1]||("Máy "+i),kind:"ai"});}
+  else if(fillBots)setups.push({name:AI_NAMES[setups.length-1]||("Máy "+setups.length),kind:"ai"});}
+ if(setups.length<2){toast("Cần ít nhất 2 người thật vào phòng, hoặc bật thêm máy bù ghế nhé anh.");return;}
  NET.started=true;winnerShown=false;
  startGame(setups,"normal");
  broadcastState();
@@ -2734,7 +2759,7 @@ segWire("segAiCount",v=>aiCount=+v);
 segWire("segDiff",v=>diff=v);
 segWire("segOnlineCount",v=>{onlineCount=+v;
  $("btnCreateRoom").textContent="🏠 Tạo phòng "+onlineCount+" người";
- $("onlineNote").textContent="Phòng "+onlineCount+" ghế: khách vào đủ "+onlineCount+" ghế, ghế còn trống khi bắt đầu máy sẽ ngồi thay. Mất kết nối giữa ván thì vào lại đúng mã là về ghế cũ.";});
+ $("onlineNote").textContent="Phòng "+onlineCount+" ghế: khách vào đủ "+onlineCount+" ghế, ghế trống không tự thêm máy. Mất kết nối giữa ván thì vào lại đúng mã là về ghế cũ.";});
 function setTab(tab){menuTab=tab;
  $("tabAi").classList.toggle("on",tab==="ai");
  $("tabOnline").classList.toggle("on",tab==="online");
