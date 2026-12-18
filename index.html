@@ -76,21 +76,33 @@ input,select{font-family:inherit;min-height:44px}
  font-family:"Baloo 2",sans-serif;font-size:clamp(18px,5vw,34px);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.35)}
 .plaza2d .dice2d{font-size:clamp(44px,11vw,76px);line-height:1.05;letter-spacing:.08em}
 .plaza2d small{display:block;font-size:14px}
+.plaza2d small.rollHint{display:inline-block;max-width:94%;margin-top:8px;padding:9px 16px;border-radius:999px;
+ background:linear-gradient(180deg,#ff7a59,#e94f37);color:#fff;font-size:16px;font-weight:800;line-height:1.35;
+ text-shadow:none;box-shadow:0 8px 22px rgba(233,79,55,.5)}
 /* ---------- HUD ---------- */
 .hud{position:fixed;left:0;right:0;z-index:5;pointer-events:none}
 .hud>*{pointer-events:auto}
-#topbar{top:0;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 0}
-#players{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:900px;margin:0 auto}
-.pcard{background:rgba(255,248,236,.96);border-radius:14px;padding:6px 8px;text-align:left;
- box-shadow:0 4px 14px rgba(4,40,50,.28);border-top:5px solid #999;min-width:0;position:relative}
+#topbar{top:0;bottom:0;padding:0}
+#players{position:absolute;inset:0;pointer-events:none}
+/* ô người chơi 4 góc như bản gốc: 2 người 2 góc trên, 3 người thêm góc
+   dưới trái, 4 người đủ 4 góc — ô gọn, không dồn một hàng phía trên */
+.pcard{position:absolute;width:min(190px,42vw);pointer-events:auto;
+ background:rgba(255,248,236,.96);border-radius:12px;padding:5px 7px;text-align:left;
+ box-shadow:0 4px 14px rgba(4,40,50,.28);border-top:4px solid #999;min-width:0}
+.pcard.corner0{top:calc(6px + env(safe-area-inset-top,0px));left:8px}
+.pcard.corner1{top:calc(6px + env(safe-area-inset-top,0px));right:8px;flex-direction:row-reverse}
+.pcard.corner2{bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:8px}
+.pcard.corner3{bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));right:8px;flex-direction:row-reverse}
+.pcard.corner1 .pInfo,.pcard.corner3 .pInfo{text-align:right}
+@media(max-width:560px){.pcard{width:min(168px,44vw)}}
 .pcard.turn{outline:3px solid #f2b01e}
 .pcard.bank{opacity:.45}
-.pcard .nm{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pcard .cash{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:16px;color:#0b5563}
-.pcard .sub{font-size:10.5px;color:#5f726f;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .nm{font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .cash{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:15px;line-height:1.15;color:#0b5563}
+.pcard .sub{font-size:9.5px;color:#5f726f;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-.pcard{display:flex;align-items:center;gap:7px}
-.pFollow{flex:none;width:38px;height:38px;min-height:38px;border-radius:50%;font-size:19px;display:grid;place-items:center;
+.pcard{display:flex;align-items:center;gap:6px}
+.pFollow{flex:none;width:34px;height:34px;min-height:34px;border-radius:50%;font-size:17px;display:grid;place-items:center;
  background:#fff;box-shadow:inset 0 0 0 3px #e0d2ae;padding:0}
 .pFollow.following{box-shadow:inset 0 0 0 3px #f2b01e,0 0 0 3px #f2b01e}
 .pInfo{flex:1;min-width:0;background:transparent;text-align:left;padding:0;min-height:0;color:inherit}
@@ -112,7 +124,9 @@ input,select{font-family:inherit;min-height:44px}
  box-shadow:0 4px 12px rgba(4,40,50,.3);display:grid;place-items:center;color:#0b5563}
 #dock{bottom:0;padding:0 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #dockInner{max-width:900px;margin:0 auto;background:rgba(255,248,236,.97);border-radius:20px;
- box-shadow:0 10px 30px rgba(4,40,50,.38);padding:10px 12px}
+ box-shadow:0 10px 30px rgba(4,40,50,.38);padding:10px 12px;
+ max-height:calc(100dvh - 88px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #status{font-size:14.5px;font-weight:700;line-height:1.35;min-height:20px}
 #status .who{color:#c23a22}
 #actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:stretch}
@@ -128,7 +142,25 @@ input,select{font-family:inherit;min-height:44px}
 .travelList .btn{flex:1 1 152px;text-align:left}
 .btn.sel{outline:3px solid #0b5563;outline-offset:-3px}
 .debtSummary{flex-basis:100%;background:#fff3d6;border:2px dashed #f2b01e;border-radius:14px;
- padding:9px 12px;font-size:13.5px;font-weight:700;line-height:1.5;color:#5c3d00}
+ padding:8px 10px;font-size:13px;font-weight:700;line-height:1.4;color:#5c3d00}
+.debtList{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+ max-height:min(34dvh,300px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ padding:2px;scrollbar-width:thin}
+.debtList::-webkit-scrollbar{width:6px}
+.debtList::-webkit-scrollbar-thumb{background:#d9c9a3;border-radius:999px}
+.debtList .btn{min-width:0;min-height:56px;padding:8px 10px;font-size:14px;line-height:1.25;
+ text-align:left;overflow-wrap:anywhere}
+.debtList .btn small{margin-top:2px;font-size:11.5px}
+.debtSuggest{flex-basis:100%;display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;
+ box-shadow:inset 0 0 0 2px #bcd9de;padding:7px 8px 7px 11px;font-size:13px;font-weight:700;color:#0b5563}
+.debtSuggest>span{flex:1;min-width:0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;
+ -webkit-box-orient:vertical;overflow:hidden}
+.debtSuggest .btn{flex:none;min-height:46px;padding:8px 12px}
+.debtFoot{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+.debtFoot .btn{flex:1 1 118px;min-height:52px;padding:9px 10px}
+.debtFoot .btn.green{flex:2 1 190px}
+@media(min-width:700px){.debtList{grid-template-columns:repeat(3,minmax(0,1fr));max-height:min(38dvh,330px)}}
+@media(max-height:520px){.debtList{max-height:28dvh}.debtSummary{font-size:12.5px;padding:7px 9px}}
 #logbar{margin-top:8px;font-size:12.5px;color:#5f726f;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ---------- overlays / menu ---------- */
 .overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:14px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -143,8 +175,9 @@ input,select{font-family:inherit;min-height:44px}
  background:linear-gradient(180deg,#ff7a59,#e94f37);box-shadow:0 10px 26px rgba(233,79,55,.5);
  max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reopenBtn:active{transform:translateX(-50%) scale(.96)}
-#btnShowDock{left:auto;right:10px;transform:none;min-height:40px;padding:8px 14px;font-size:13px;opacity:.94}
-#btnShowDock:active{transform:scale(.96)}
+#btnShowDock{background:linear-gradient(180deg,#ff7a59,#e94f37);color:#fff;
+ box-shadow:0 4px 12px rgba(233,79,55,.45)}
+#btnShowDock:active{transform:scale(.94)}
 .dockHead{display:flex;gap:8px;align-items:flex-start}
 .dockHead #status{flex:1;min-width:0}
 .modalClose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:14px;
@@ -260,11 +293,12 @@ input,select{font-family:inherit;min-height:44px}
 </style>
 </head>
 <body>
-<div id="gl" aria-label="Bàn cờ 3D Business Tour — kéo để xoay hoặc di chuyển map, chụm để phóng to, chạm ô để zoom tới ô đó"></div>
+<div id="gl" aria-label="Bàn cờ 3D Business Tour — kéo để xoay hoặc di chuyển map, chụm để phóng to, đến lượt bạn thì bấm vào chữ hoặc xúc xắc giữa bàn để tung xúc sắc, chạm ô để zoom tới ô đó"></div>
 <div id="board2d" aria-label="Bàn cờ 2D Business Tour"></div>
 
 <div class="hud" id="topbar" hidden><div id="players"></div></div>
 <div id="toolbar" hidden>
+  <button class="tbtn" id="btnShowDock" hidden aria-label="Mở Panel lượt đi" title="Panel">📋</button>
   <button class="tbtn" id="btnSound" aria-label="Bật/tắt tiếng">🔊</button>
   <button class="tbtn" id="btnView" aria-label="Đổi góc nhìn">🎥</button>
   <button class="tbtn" id="btnMenu" aria-label="Menu ván">☰</button>
@@ -330,7 +364,6 @@ input,select{font-family:inherit;min-height:44px}
 
 <button id="btnInstall" hidden>📲 Cài app lên điện thoại</button>
 <button class="reopenBtn" id="btnShowMenu" hidden>🎮 Mở bảng chọn chế độ chơi</button>
-<button class="reopenBtn" id="btnShowDock" hidden>☰ Panel</button>
 
 <!-- generic modal -->
 <div class="overlay" id="modalOv" hidden>
@@ -420,7 +453,10 @@ const CHANCE_CARDS=[
  {title:"Sửa chữa toàn hệ thống",desc:"Trả 30k cho mỗi bất động sản đang sở hữu."},
  {title:"Nhà đầu tư rót vốn",desc:"Nhận 200k từ ngân hàng."},
  {title:"Chi phí y tế",desc:"Trả 100k cho ngân hàng."},
- {title:"Lễ hội đường phố",desc:"Một thành phố đã có nhà ngẫu nhiên của bạn được +1 hệ số Festival (chưa có thành phố có nhà thì nhận 100k)."}];
+ {title:"Lễ hội đường phố",desc:"Một thành phố đã có nhà ngẫu nhiên của bạn được +1 hệ số Festival — chỉ còn 1 Festival trên bàn, Festival cũ của người trước sẽ mất (chưa có thành phố có nhà thì nhận 100k)."},
+ {title:"Tặng nhà",desc:"Một thành phố ngẫu nhiên của bạn được tặng thêm 1 cấp nhà miễn phí, không vượt cấp tối đa theo vòng (không có thành phố đủ điều kiện thì nhận 150k)."},
+ {title:"Phá nhà",desc:"Một thành phố có nhà ngẫu nhiên của bạn bị phá hết nhà, trở về đất trống — vẫn giữ đất (không có nhà thì không sao)."},
+ {title:"Giảm cấp nhà",desc:"Một thành phố có nhà ngẫu nhiên của bạn bị giảm 1 cấp nhà (không có nhà thì không sao)."}];
 function fmt(n){const s=n<0?"-":"",a=Math.abs(n);
  if(a>=1000000){const v=a/1000000;return s+(v%1===0?v.toFixed(0):v.toFixed(2).replace(/0$/,""))+"M";}
  if(a>=1000)return s+Math.round(a/1000)+"k";return s+a;}
@@ -457,6 +493,27 @@ let logSeq=1;
 function glog(s,text,tone){s.log=[{id:logSeq++,text,tone:tone||"info"}].concat(s.log).slice(0,120);}
 function notice(s,player,text){s.noticeSeq=(s.noticeSeq||0)+1;
  s.notice={seq:s.noticeSeq,playerId:player.id,text};glog(s,text,"bad");}
+/* Luật Festival: trên bàn chỉ còn đúng 1 Festival — người mới được Festival
+   thì Festival cũ (của người trước, hoặc nhà khác của chính mình) mất hẳn. */
+function clearFestivalsExcept(s,keepIdx){const removed=[];
+ for(const k of Object.keys(s.festival||{})){const idx=+k,prop=s.props[k];
+  if(idx===keepIdx&&prop)continue;
+  if(prop&&s.festival[k]>1)removed.push({idx,owner:prop.owner,mult:s.festival[k]});
+  delete s.festival[k];}
+ return removed;}
+function festivalRemovedText(s,removed){if(!removed.length)return"";
+ return " Festival cũ tại "+removed.map(r=>cellAt(r.idx).name+" ×"+r.mult+" của "+s.players[r.owner].name).join(", ")+
+  " đã kết thúc — chỉ còn 1 Festival trên bàn.";}
+function grantFestival(s,idx){const removed=clearFestivalsExcept(s,idx);
+ const m=s.festival[idx]||1;s.festival[idx]=m<=1?2:m+1;
+ return{mult:s.festival[idx],removed};}
+function normalizeFestival(s,quiet){if(!s||!s.festival)return;
+ const valid=Object.keys(s.festival).map(k=>({idx:+k,mult:s.festival[k],owner:s.props[k]?s.props[k].owner:null}))
+  .filter(e=>e.owner!==null&&e.mult>1).sort((a,b)=>b.mult-a.mult||a.idx-b.idx);
+ if(valid.length<=1){clearFestivalsExcept(s,valid.length?valid[0].idx:-1);return;}
+ const keep=valid[0],removed=clearFestivalsExcept(s,keep.idx);
+ if(!quiet&&removed.length)glog(s,"🎉"+festivalRemovedText(s,removed)+
+  " Festival còn lại: "+cellAt(keep.idx).name+" ×"+keep.mult+" của "+s.players[keep.owner].name+".","info");}
 function travelPassesStart(from,idx){ /* bay tính như di chuyển bình thường theo chiều kim đồng hồ */
  if(idx===from)return false;let pos=from;
  do{pos=(pos+1)%32;if(pos===0)return true;}while(pos!==idx);return false;}
@@ -520,6 +577,9 @@ function bankruptPlayer(s,player,creditorId,owed){
 function startUpgradeTargets(s,player){
  return BOARD.filter(c=>c.type==="city"&&s.props[c.idx]&&s.props[c.idx].owner===player.id&&
   s.props[c.idx].level>=1&&s.props[c.idx].level<maxBuildLevel(s,player,c,true,s.props[c.idx].level));}
+function randomOwnCity(s,p,filter){
+ const own=BOARD.filter(c=>c.type==="city"&&s.props[c.idx]&&s.props[c.idx].owner===p.id&&filter(c,s.props[c.idx]));
+ return own.length?own[Math.floor(Math.random()*own.length)]:null;}
 function resolveLanding(s,player,wasDouble,viaDice){
  const cell=cellAt(player.pos);
  const done=()=>finishAction(s,{extraTurn:wasDouble});
@@ -608,7 +668,9 @@ const RESOLVERS={
    finishAction(s,{extraTurn:s.rolledDouble});return;}
   const oldOwner=s.players[prop.owner];s.pending=null;
   if(yes&&p.cash>=pend.cost){p.cash-=pend.cost;oldOwner.cash+=pend.cost;prop.owner=p.id;
-   glog(s,p.name+" MUA LẠI cưỡng bức "+cell.name+" từ "+oldOwner.name+" với "+fmt(pend.cost)+"!","win");
+   const festRemoved=s.festival[cell.idx]?clearFestivalsExcept(s,cell.idx):[];
+   glog(s,p.name+" MUA LẠI cưỡng bức "+cell.name+" từ "+oldOwner.name+" với "+fmt(pend.cost)+"!"+
+    festivalRemovedText(s,festRemoved),"win");
    if(checkWin(s))return;
    const cap=maxBuildLevel(s,p,cell,true,prop.level),cost=buildCost(cell,prop.level);
    if(prop.level<cap&&cost!==null&&p.cash>=cost){
@@ -649,8 +711,9 @@ const RESOLVERS={
   if(!prop||prop.owner!==p.id||cellAt(idx).type!=="city"||prop.level<1)return; /* đất trống không chọn được */
   if(p.cash<FESTIVAL_FEE)return;
   p.cash-=FESTIVAL_FEE;
-  const m=s.festival[idx]||1;s.festival[idx]=m<=1?2:m+1;s.pending=null;
-  glog(s,"🎉 "+p.name+" trả "+fmt(FESTIVAL_FEE)+" mở Festival tại "+cellAt(idx).name+" — tiền thuê ×"+s.festival[idx]+"!","win");
+  const granted=grantFestival(s,idx);s.pending=null;
+  glog(s,"🎉 "+p.name+" trả "+fmt(FESTIVAL_FEE)+" mở Festival tại "+cellAt(idx).name+" — tiền thuê ×"+granted.mult+"!"+
+   festivalRemovedText(s,granted.removed),"win");
   finishAction(s,{extraTurn:s.rolledDouble});},
  startUpgrade(s,idx){const pend=s.pending;if(!pend||pend.kind!=="startUpgrade")return;
   const p=s.players[pend.playerId];
@@ -693,9 +756,29 @@ const RESOLVERS={
    case 12:if(charge(s,p,100000,null,"Chi phí y tế"))done();break;
    case 13:{const own=BOARD.filter(c=>c.type==="city"&&s.props[c.idx]&&s.props[c.idx].owner===p.id&&s.props[c.idx].level>=1);
      if(own.length===0)p.cash+=100000;
-     else{const c=own[Math.floor(Math.random()*own.length)],m=s.festival[c.idx]||1;
-      s.festival[c.idx]=m<=1?2:m+1;
-      glog(s,"🎉 Festival tại "+c.name+" tăng lên ×"+s.festival[c.idx]+"!","win");}
+     else{const c=own[Math.floor(Math.random()*own.length)],granted=grantFestival(s,c.idx);
+      glog(s,"🎉 Festival tại "+c.name+" tăng lên ×"+granted.mult+"!"+festivalRemovedText(s,granted.removed),"win");}
+     done();break;}
+   case 14:{const c=randomOwnCity(s,p,(cell,prop)=>prop.level<maxBuildLevel(s,p,cell,true,prop.level));
+     if(!c){p.cash+=150000;
+      glog(s,"🏠 "+p.name+" không có thành phố đủ điều kiện tặng nhà — nhận 150k thay thế.","good");}
+     else{const prop=s.props[c.idx];prop.level++;
+      glog(s,"🏠 "+p.name+" được tặng nhà tại "+c.name+" — lên "+LEVEL_NAMES[prop.level]+" miễn phí!","win");}
+     done();break;}
+   case 15:{const c=randomOwnCity(s,p,(cell,prop)=>prop.level>=1);
+     if(!c)glog(s,"🏚️ "+p.name+" chưa có nhà nào nên không bị phá nhà.","info");
+     else{const prop=s.props[c.idx],old=LEVEL_NAMES[prop.level],hadFestival=!!s.festival[c.idx];
+      prop.level=0;delete s.festival[c.idx];
+      glog(s,"🏚️ Nhà tại "+c.name+" của "+p.name+" bị phá hết ("+old+" → Đất trống), vẫn giữ đất"+
+       (hadFestival?" — Festival tại đây cũng kết thúc.":"."),"bad");}
+     done();break;}
+   case 16:{const c=randomOwnCity(s,p,(cell,prop)=>prop.level>=1);
+     if(!c)glog(s,"⬇️ "+p.name+" chưa có nhà nào nên không bị giảm cấp nhà.","info");
+     else{const prop=s.props[c.idx],old=LEVEL_NAMES[prop.level];prop.level--;
+      const hadFestival=prop.level===0&&!!s.festival[c.idx];
+      if(prop.level===0)delete s.festival[c.idx];
+      glog(s,"⬇️ Nhà tại "+c.name+" của "+p.name+" bị giảm cấp ("+old+" → "+LEVEL_NAMES[prop.level]+")"+
+       (hadFestival?" — Festival tại đây cũng kết thúc.":"."),"bad");}
      done();break;}
    default:done();}},
  sell(s,idx){const pend=s.pending;if(!pend||pend.kind!=="debt")return;
@@ -775,7 +858,8 @@ function aiAct(s){ /* trả về [action, arg] hoặc null */
     .sort((a,b)=>rentFor(s,b,s.props[b.idx])-rentFor(s,a,s.props[a.idx]));
    if(!own[0]||p.cash<FESTIVAL_FEE)return["festivalSkip"];
    const gain=rentFor(s,own[0],s.props[own[0].idx]);
-   return (gain>=FESTIVAL_FEE||p.cash-FESTIVAL_FEE>aiReserve(s.aiLevel))?["festival",own[0].idx]:["festivalSkip"];}
+   const steal=Object.keys(s.festival||{}).some(k=>s.props[k]&&s.props[k].owner!==p.id);
+   return (gain>=FESTIVAL_FEE||steal||p.cash-FESTIVAL_FEE>aiReserve(s.aiLevel))?["festival",own[0].idx]:["festivalSkip"];}
   case "startUpgrade":{const own=startUpgradeTargets(s,p)
     .sort((a,b)=>rentFor(s,b,s.props[b.idx])-rentFor(s,a,s.props[a.idx]));
    return own[0]?["startUpgrade",own[0].idx]:["startUpgrade",null];}
@@ -976,6 +1060,7 @@ function demoState(){ /* ván mẫu cho màn hình chính xem trước */
 
 /* ================= GIAO DIỆN ================= */
 function renderAll(){if(!G)return;
+ normalizeFestival(G,mode==="online"&&NET.role==="guest");
  const actor=actorOf(G);
  const dkey=actor.id+":"+(G.pending?G.pending.kind:"roll")+":"+G.turn+":"+(G.winnerId===null?"":"win");
  if(dkey!==lastDecisionKey){const firstKey=lastDecisionKey==="";
@@ -1149,12 +1234,11 @@ function onlineTag(p){
  const online=seat&&(NET.role==="host"?seatOnline(p.key):Date.now()-seat.lastSeen<20000);
  return online?" · ● online":" · ○ máy thay";}
 function renderPlayers(){
- $("players").style.gridTemplateColumns="repeat("+G.players.length+",1fr)";
- $("players").innerHTML=G.players.map(p=>{
+ $("players").innerHTML=G.players.map((p,i)=>{
   const props=Object.keys(G.props).filter(k=>G.props[k].owner===p.id).length;
-  const hotel=canBuildHotel(p)?"🏨 mở":"🔒 nhà 3";
+  const hotel=canBuildHotel(p)?"🏨":"🔒3";
   const following=window.B3&&B3.followPlayerId&&B3.followPlayerId()===p.id;
-  return '<div class="pcard'+(G.turn===p.id&&!p.bankrupt?" turn":"")+(p.bankrupt?" bank":"")+
+  return '<div class="pcard corner'+i+(G.turn===p.id&&!p.bankrupt?" turn":"")+(p.bankrupt?" bank":"")+
    '" style="border-top-color:'+p.color+'">'+
    '<button class="pFollow'+(following?" following":"")+'" data-follow="'+p.id+
    '" style="background:'+p.color+'" aria-label="Camera đi theo nhân vật '+esc(p.name)+'" title="Camera theo '+esc(p.name)+'">'+
@@ -1211,17 +1295,20 @@ function statusText(){
   case "worldtour":return pend.paid?(who+" — "+(mine?"chạm <b>bất kỳ ô đích nào</b> trên bàn cờ (hoặc bấm tên ô bên dưới), máy bay chở tới nơi — đáp ô nào xử lý như di chuyển bình thường.":"đang chọn ô bay tới…"))
    :"✈️ Máy bay đến đón "+who+" ở ô Du lịch thế giới — trả "+fmt(WORLD_TOUR_FEE)+" bay tới <b>bất kỳ ô nào</b> (đáp ô đối thủ trả thuê, ô trống được mua, ô mình được xây, ô đặc biệt như thường; <b>bay qua/đáp Xuất phát nhận 300k, tính hết vòng</b>), hoặc không bay thì tung xúc xắc đi bình thường.";
   case "startUpgrade":return "🎁 "+who+" đáp đúng Xuất phát — "+(mine?"chọn <b>1 nhà của mình</b> để nâng cấp miễn phí (chạm ô trên bàn hoặc bấm tên ô).":"đang chọn nhà nâng cấp…");
-  case "festival":return who+" mở Festival — "+(mine?"trả <b>50k</b>, chọn <b>thành phố đã có nhà</b> để nhân tiền thuê (đất trống không chọn được).":"đang chọn thành phố có nhà…");
+  case "festival":return who+" mở Festival — "+(mine?"trả <b>50k</b>, chọn <b>thành phố đã có nhà</b> để nhân tiền thuê. <b>Chỉ còn 1 Festival trên bàn: mở mới thì Festival cũ của người trước sẽ mất.</b>":"đang chọn thành phố có nhà…");
   case "chance":{const card=CHANCE_CARDS[pend.cardId];
    return "🃏 "+who+": <b>"+esc(card.title)+"</b> — "+esc(card.desc)+" <b>Bấm Đồng ý mới thực hiện.</b>";}
-  case "debt":return (pend.label&&pend.label.indexOf("Thuê")===0
-    ?"⚠️ <b>Bạn không đủ tiền thuê, phải bán tài sản.</b> ":"⚠️ ")+
-   who+" thiếu tiền: cần <b>"+fmt(pend.amount)+"</b> ("+esc(pend.label)+"), đang có "+fmt(actor.cash)+
-   (mine?". <b>Chạm trực tiếp ô đất của mình trên bản đồ</b> để chọn/bỏ chọn bán (nửa giá trị), hoặc bấm nút bên dưới — chỉ khi bấm <b>Xác nhận</b> đủ tiền mới chốt bán và trả.":". Đang chọn tài sản để bán trả nợ…");
+  case "debt":return mine
+   ?"⚠️ <b>"+(pend.label&&pend.label.indexOf("Thuê")===0?"Không đủ tiền thuê":"Không đủ tiền")+
+    ", phải bán tài sản.</b> Chọn nhà bên dưới hoặc chạm ô của mình trên bản đồ."
+   :"⚠️ "+who+" thiếu tiền, đang chọn tài sản để bán trả nợ…";
  }
  return "";}
 function renderActions(){
  if(!G)return;
+ const prevDebtList=document.querySelector("#actions .debtList");
+ const prevDebtKey=prevDebtList?prevDebtList.dataset.debtKey:null;
+ const prevDebtScroll=prevDebtList?prevDebtList.scrollTop:0;
  $("status").innerHTML=statusText();
  const actor=actorOf(G),mine=isMine(actor)&&!busy&&G.winnerId===null;
  let h="";
@@ -1311,27 +1398,32 @@ function renderActions(){
    const totalGain=mine2.reduce((a,m)=>a+m.gain,0);
    const enough=p.cash+selGain>=pend.amount;
    h+='<div class="debtSummary">💸 Cần trả <b>'+fmt(pend.amount)+'</b> ('+esc(pend.label)+') · tiền mặt <b>'+fmt(p.cash)+
-    '</b> · đã chọn <b>'+debtSel.size+' ô</b> thu về <b>'+fmt(selGain)+'</b> · '+
-    (enough?'✅ <b>Đủ tiền trả</b> — bấm Xác nhận để chốt bán và trả nợ.'
-      :'còn thiếu <b>'+fmt(pend.amount-p.cash-selGain)+'</b>, chọn thêm ô muốn bán.')+
-    '<br>Chưa bấm Xác nhận thì <b>chưa bán ô nào</b> — anh chọn lại hoặc hủy chọn thoải mái.'+
-    (p.cash+totalGain<pend.amount?'<br>⚠️ Bán hết tài sản vẫn không đủ trả — chỉ còn tuyên bố phá sản.':'')+'</div>';
+    '</b> · đã chọn <b>'+debtSel.size+' ô</b> (+'+fmt(selGain)+') · '+
+    (enough?'✅ <b>Đủ tiền</b> — bấm Xác nhận để chốt.'
+      :'còn thiếu <b>'+fmt(pend.amount-p.cash-selGain)+'</b>.')+
+    ' Chưa xác nhận thì chưa bán ô nào.'+
+    (mine2.length>6?' Vuốt danh sách để xem thêm nhà.':'')+
+    (p.cash+totalGain<pend.amount?' ⚠️ Bán hết vẫn không đủ trả — chỉ còn phá sản.':'')+'</div>';
+   h+='<div class="debtList" data-debt-key="'+esc(dKey)+'">';
    for(const m of mine2){const sel=debtSel.has(m.idx),cell2=cellAt(m.idx);
-    h+=btn((sel?"✅ Đã chọn bán ":"☐ Chọn bán ")+esc(cell2.name)+
-     "<small>"+(cell2.type==="resort"?"Resort":LEVEL_NAMES[m.level])+" · thu +"+fmt(m.gain)+" (nửa giá trị)</small>",
+    h+=btn((sel?"✅ ":"☐ ")+esc(cell2.name)+
+     "<small>"+(cell2.type==="resort"?"Resort":LEVEL_NAMES[m.level])+" · thu +"+fmt(m.gain)+"</small>",
      sel?"gold sel":"","toggleSell",m.idx);}
+   h+='</div>';
    const sug=suggestSell(G,p,pend.amount);
-   if(sug&&sug.length)h+='<div class="debtSummary">💡 Gợi ý bán ít thiệt nhất: <b>'+
-    sug.map(idx=>esc(cellAt(idx).name)).join(", ")+"</b> — thu về "+
+   if(sug&&sug.length)h+='<div class="debtSuggest"><span>💡 Gợi ý ít thiệt nhất: <b>'+
+    sug.map(idx=>esc(cellAt(idx).name)).join(", ")+"</b> · thu +"+
     fmt(sug.reduce((a,idx)=>a+Math.floor(invested(cellAt(idx),G.props[idx].level)/2),0))+
-    ", giữ lại các ô thuê cao/độc quyền/Holiday.</div>"+
-    btn("💡 Chọn gợi ý này","gold","suggestSell",sug);
-   h+=btn("↩️ Hủy lựa chọn","ghost","clearSell",null,debtSel.size===0);
-   h+=btn("✅ Xác nhận bán & trả đủ "+fmt(pend.amount),"green","confirmSell",null,!enough);
-   h+=btn("💥 Phá sản","ghost","bankrupt");
+    '</span>'+btn("Chọn gợi ý","gold","suggestSell",sug)+'</div>';
+   h+='<div class="debtFoot">'+
+    btn("↩️ Hủy lựa chọn","ghost","clearSell",null,debtSel.size===0)+
+    btn("✅ Xác nhận bán & trả đủ "+fmt(pend.amount),"green","confirmSell",null,!enough)+
+    btn("💥 Phá sản","ghost","bankrupt")+'</div>';
   }
  }
  $("actions").innerHTML=h;
+ const newDebtList=document.querySelector("#actions .debtList");
+ if(newDebtList&&prevDebtKey&&newDebtList.dataset.debtKey===prevDebtKey)newDebtList.scrollTop=prevDebtScroll;
  document.querySelectorAll("#actions [data-act]").forEach(b=>{
   b.onclick=()=>{const a=b.dataset.act;if(a==="noop")return;
    if(a==="rematch")return rematch();
@@ -1428,8 +1520,8 @@ function showCell(idx){
   h+="</div><div class='note'>Resort, khách sạn và landmark không bị mua lại cưỡng bức. Sở hữu cả 4 resort là thắng ngay.</div>";}
  const special={start:"Qua ô này nhận 300k lương và tính hết 1 vòng — qua lần đầu là mở xây nhà cấp 3. Đáp đúng ô này bằng xúc xắc: ngoài lương còn ngẫu nhiên 1 trong 2 thưởng — chọn nâng cấp miễn phí 1 nhà của mình, hoặc tung xúc xắc thêm 1 lượt (lượt thưởng không tính vào chuỗi 3 lần ra đôi vào Đảo hoang).",
   island:"Kẹt tại đây: ra đôi, trả 200k hoặc dùng thẻ để thoát. Chờ tối đa 3 lượt, lượt thứ 3 bắt buộc trả phí.",
-  championship:"Trả 50k chọn 1 thành phố của mình đã có nhà để mở Festival: tiền thuê ×2, chọn lại cùng ô thì tăng dần ×3, ×4… Đất trống không chọn được; không có thành phố có nhà hoặc không đủ 50k thì không mở được, hết lượt bình thường.",
-  chance:"Rút 1 thẻ Cơ hội: thưởng, phạt, di chuyển, thẻ thoát đảo…",
+  championship:"Trả 50k chọn 1 thành phố của mình đã có nhà để mở Festival: tiền thuê ×2, chọn lại cùng ô thì tăng dần ×3, ×4… Chỉ còn 1 Festival trên bàn: người mới mở Festival thì người cũ mất Festival. Đất trống không chọn được; không có thành phố có nhà hoặc không đủ 50k thì không mở được, hết lượt bình thường.",
+  chance:"Rút 1 thẻ Cơ hội: thưởng, phạt, di chuyển, thẻ thoát đảo, tặng nhà, phá nhà, giảm cấp nhà…",
   worldtour:"Đến ô này là hết lượt ngay, kể cả ra đôi. Lượt sau của chính người chơi, máy bay đến đón: trả 50k bay tới bất kỳ ô nào (đáp ô nào xử lý như di chuyển bình thường: ô trống được mua, ô mình được xây, ô đối thủ trả thuê/mua lại cưỡng bức, ô đặc biệt như thường; bay qua hoặc đáp Xuất phát nhận 300k, tính hết vòng), hoặc không bay thì chạm xúc xắc giữa bàn đi bình thường.",
   tax:"Đóng thuế 10% tổng tài sản đã đầu tư, tối thiểu 50k."}[cell.type];
  if(special)h+='<div class="note">'+special+"</div>";
@@ -1466,7 +1558,7 @@ function showRules(){
  "<div>💸 Đáp ô của đối thủ: trả thuê (độc quyền nhóm ×2, Festival nhân thêm). Thành phố đất/nhà cấp 1–3 có thể bị <b>mua lại cưỡng bức</b> giá gấp đôi tổng đầu tư; resort, khách sạn và landmark thì không.</div>"+
  "<div>🏝️ Đảo hoang: ra đôi / trả 200k / dùng thẻ để thoát, chờ tối đa 3 lượt.</div>"+
  "<div>🎉 Mỗi ván ngẫu nhiên <b>3 ô Holiday</b> có cờ <b>HOLIDAY</b> ngay từ đầu — tiền thuê các ô đó <b>×2</b>. Thành phố mở Festival cũng được cắm cờ HOLIDAY.</div>"+
- "<div>🏆 Giải vô địch: trả <b>50k</b> mở Festival nhân tiền thuê 1 thành phố <b>đã có nhà</b> (×2 rồi tăng dần); đất trống không chọn được, không có thành phố có nhà hoặc không đủ 50k thì không mở được. ✈️ Du lịch thế giới: đến ô là <b>hết lượt ngay kể cả ra đôi</b>; lượt sau máy bay đến đón, trả 50k bay tới <b>bất kỳ ô nào</b> đáp như di chuyển bình thường (mua/xây/trả thuê/ô đặc biệt), bay qua hoặc đáp Xuất phát nhận 300k tính hết vòng; không bay thì chạm xúc xắc giữa bàn đi thường. 🧾 Thuế: 10% tài sản, tối thiểu 50k.</div>"+
+ "<div>🏆 Giải vô địch: trả <b>50k</b> mở Festival nhân tiền thuê 1 thành phố <b>đã có nhà</b> (×2 rồi tăng dần); <b>chỉ còn 1 Festival trên bàn — người mới mở Festival thì người cũ mất Festival</b>; đất trống không chọn được, không có thành phố có nhà hoặc không đủ 50k thì không mở được. ✈️ Du lịch thế giới: đến ô là <b>hết lượt ngay kể cả ra đôi</b>; lượt sau máy bay đến đón, trả 50k bay tới <b>bất kỳ ô nào</b> đáp như di chuyển bình thường (mua/xây/trả thuê/ô đặc biệt), bay qua hoặc đáp Xuất phát nhận 300k tính hết vòng; không bay thì chạm xúc xắc giữa bàn đi thường. 🧾 Thuế: 10% tài sản, tối thiểu 50k.</div>"+
  "<div>⚠️ Thiếu tiền: tự chọn nhà/đất muốn bán (nửa giá trị), chọn lại hoặc hủy lựa chọn thoải mái — chỉ khi bấm <b>Xác nhận</b> đủ tiền trả mới chốt bán. Bán hết vẫn không đủ là phá sản.</div>"+
  "<div>👑 <b>4 cách thắng</b> (đạt 1 trong 4 là thắng ngay):</div>"+
  "<div>1️⃣ Làm <b>tất cả đối thủ phá sản</b>.</div>"+
@@ -1533,9 +1625,12 @@ function render2d(s){
  const box=$("board2d");if(!box.classList.contains("on")||!s)return;
  const sel=selectableCells();
  const diceGlyph=["⚀","⚁","⚂","⚃","⚄","⚅"],ld=s.lastDice||[1,1];
+ const canRoll2d=s===G&&!busy&&G.winnerId===null&&isMine(actorOf(G))&&
+  ((G.awaitingRoll&&!G.pending)||(G.pending&&G.pending.kind==="islandChoice"));
  let h='<div class="grid2d"><button class="plaza2d" id="plazaDice" aria-label="Chạm xúc xắc giữa bàn để tung">'+
   '<span><span class="dice2d">'+diceGlyph[ld[0]-1]+diceGlyph[ld[1]-1]+"</span>"+
-  "<small>Chạm xúc xắc giữa bàn để tung</small></span></button>";
+  (canRoll2d?'<small class="rollHint">Đến lượt bạn, bấm vào đây để tung xúc sắc</small>'
+            :"<small>Chạm xúc xắc giữa bàn để tung</small>")+"</span></button>";
  for(const cell of BOARD){const g=tileGrid(cell.idx),prop=s.props[cell.idx];
   const pawns=s.players.filter(p=>p.pos===cell.idx&&!p.bankrupt)
    .map(p=>'<i style="background:'+p.color+'"></i>').join("");
@@ -2225,6 +2320,43 @@ if(!window.THREE||window.B3)return;
   addSunbather(fw,0.1,1.48,0.08,0.95,{skin:0xffd9b3,hair:0x8a3324,bikini:0x7b5cd6,towel:0xffd166,bentSide:1,armSide:-1,ball:0xe94f37,phase:5.0});
   addSunbather(treasure,0.05,0.84,-0.15,0.88,{skin:0xe8a87c,hair:0xe86a92,bikini:0x4361ee,towel:0xffffff,bentSide:-1,armSide:1,phase:0.8});
  })();
+ /* trang trí biển gần bàn nhưng ngoài hẳn vòng ô (tâm cách tâm bàn ~10,
+    mép gần nhất vẫn cách bãi cát đảo chính hơn 1,5): hải đăng nhỏ + đảo nhỏ */
+ (function nearSeaDecor(){
+  const lh2=makeIslet(-9.3,-3.6,1.25);
+  cyl(lh2,0.36,0.43,0.2,0xd9c9a3,0,0.72,0,{seg:18,rough:0.95});
+  for(let i=0;i<3;i++)cyl(lh2,0.25-i*0.03,0.29-i*0.03,0.44,i%2?0xffffff:0xe94f37,
+   0,1.04+i*0.44,0,{seg:18,rough:0.68});
+  cyl(lh2,0.32,0.28,0.09,0x34495e,0,2.4,0,{seg:18,rough:0.55,metal:0.25});
+  cyl(lh2,0.19,0.21,0.32,0xffe9a8,0,2.6,0,
+   {seg:12,rough:0.22,emissive:0xffc94d,ei:1.3});
+  cone(lh2,0.3,0.36,0x34495e,0,2.94,0,{seg:16,rough:0.6});
+  sph(lh2,0.05,0xf2b01e,0,3.16,0,{rough:0.35,metal:0.5});
+  const beam2=new THREE.Mesh(new THREE.ConeGeometry(0.85,3.6,16,1,true),
+   new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:0.13,
+    side:THREE.DoubleSide,depthWrite:false}));
+  beam2.rotation.z=Math.PI/2.15;beam2.position.set(1.65,2.6,0);
+  const beam2Pivot=new THREE.Group();beam2Pivot.add(beam2);lh2.add(beam2Pivot);
+  animators.push(t=>{beam2Pivot.rotation.y=-t*0.7;});
+  const lhTree2=makeTree(0.5,3);lhTree2.position.set(0.68,0.6,0.42);lh2.add(lhTree2);
+  const hutIsle=makeIslet(9.8,-3.2,1.3);
+  const hut2=makeHouse(0.78,0xfff3dd,0x0fa3a3);hut2.position.set(-0.18,0.6,-0.12);
+  hut2.rotation.y=-0.5;hutIsle.add(hut2);
+  const umb3=makeUmbrella(0.44,"#f2b01e");umb3.position.set(0.62,0.62,0.42);
+  umb3.rotation.z=0.07;hutIsle.add(umb3);
+  const hutTree=makeTree(0.46,1);hutTree.position.set(-0.72,0.6,0.48);hutIsle.add(hutTree);
+  const rockIsle2=makeIslet(-10.1,4.5,1.05);
+  [[-0.34,0.16,0.42],[0.36,-0.2,0.32],[0.05,0.44,0.26]].forEach(([x,z,r],i)=>{
+   const rock=cone(rockIsle2,r,r*1.7,i%2?0x8d9aa3:0x7d8a94,x,0.6+r*0.8,z,
+    {seg:8,flat:true,rough:1});
+   rock.rotation.y=i*0.9;
+   cone(rockIsle2,r*0.42,r*0.52,0xffffff,x,0.6+r*1.44,z,{seg:8,flat:true,rough:0.9});});
+  const umb4=makeUmbrella(0.4,"#e94f37");umb4.position.set(0.48,0.62,0.4);
+  umb4.rotation.z=-0.06;rockIsle2.add(umb4);
+  const rockFlower=makeFlowerCluster(0.7);rockFlower.position.set(-0.55,0.62,-0.42);
+  rockIsle2.add(rockFlower);
+  [lh2,hutIsle,rockIsle2].forEach(isle=>isle.traverse(o=>{o.castShadow=false;}));
+ })();
  /* cá nhảy + cá bơi + rùa biển + phao: tất cả ngoài vòng ô, dưới/thấp mặt biển */
  (function seaLife(){
   const fishCols=[0xf28c28,0x0fa3a3,0xc2255c,0xf2b01e,0x3aa7d6];
@@ -2369,6 +2501,13 @@ if(!window.THREE||window.B3)return;
     const cyc=(t*0.22+off*0.9)%1,ph=cyc;
     d.position.set(Math.cos(a)*r,-1.95+Math.sin(ph*Math.PI)*1.55,Math.sin(a)*r);
     d.rotation.set(0,-a-Math.PI/2,(0.5-ph)*1.5);});});
+  /* cặp cá heo gần bàn hơn, nhảy cao rõ trên mặt biển, vẫn ngoài vòng ô */
+  [0.25,0.8].forEach((off,i)=>{
+   const d=makeDolphin();d.scale.setScalar(0.88);scene.add(d);
+   animators.push(t=>{const a=t*0.1+2.9-off,r=9.3+i*0.8;
+    const ph=(t*0.26+off*0.9)%1;
+    d.position.set(Math.cos(a)*r,-1.92+Math.sin(ph*Math.PI)*1.78,Math.sin(a)*r);
+    d.rotation.set(0,-a-Math.PI/2,(0.5-ph)*1.55);});});
   /* bạch tuộc hồng nổi gần đảo kho báu, xúc tu vẫy */
   (function octopus(){
    const g=new THREE.Group(),pink=mat(0xf28bb4,0.65);
@@ -2508,10 +2647,12 @@ if(!window.THREE||window.B3)return;
    new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,roughness:0.8}));
   sail2.position.set(-0.05,0.5,0);g.add(sail2);
   return g;}
- [[0xe94f37,0xffffff,8.9,0.055,0],[0x4361ee,0xffd166,13,-0.04,2.4],[0x2e9e5b,0xffffff,15.5,0.032,4.4],
-  [0xf28c28,0xffffff,18,-0.026,1.2],[0xc2255c,0xbdefff,20.5,0.02,5.3]]
+ [[0xe94f37,0xffffff,8.9,0.055,0],[0x0fa3a3,0xffffff,8.45,-0.06,3.6],
+  [0xf2b01e,0xe94f37,10.4,0.045,5.1],[0x4361ee,0xffd166,13,-0.04,2.4],
+  [0x2e9e5b,0xffffff,15.5,0.032,4.4],[0xf28c28,0xffffff,18,-0.026,1.2],
+  [0xc2255c,0xbdefff,20.5,0.02,5.3]]
  .forEach(([hull,sail,r,speed,phase])=>{
-  const boat=makeBoat(hull,sail);scene.add(boat);
+  const boat=makeBoat(hull,sail);boat.scale.setScalar(r<9?0.82:r<11?0.92:1);scene.add(boat);
   animators.push(t=>{const a=phase+t*speed;
    boat.position.set(Math.cos(a)*r,-1.45+Math.sin(t*1.6+phase)*0.09,Math.sin(a)*r);
    boat.rotation.y=-a+(speed>0?0:Math.PI);
@@ -2570,6 +2711,34 @@ if(!window.THREE||window.B3)return;
   animators.push(t=>{const a=-t*0.07+4;
    flock2.position.set(Math.cos(a)*17,9.2+Math.sin(t*0.6)*0.4,Math.sin(a)*17);
    flock2.rotation.y=-a-Math.PI/2;});
+ })();
+ /* hải âu trắng bay vòng ngoài bàn, cao trên mặt biển, không che ô/chữ */
+ (function seagulls(){
+  const flock=new THREE.Group();scene.add(flock);
+  const gulls=[];
+  for(let i=0;i<5;i++){
+   const g=new THREE.Group();
+   const body=sph(g,0.22,0xffffff,0,0,0,{seg:16,segY:12,rough:0.75});
+   body.scale.set(1.55,0.68,0.72);
+   sph(g,0.13,0xffffff,0.31,0.09,0,{seg:14,segY:10,rough:0.75});
+   cone(g,0.05,0.24,0xf28c28,0.5,0.06,0,{seg:8,rough:0.6,rz:-Math.PI/2});
+   [-1,1].forEach(sd=>sph(g,0.028,0x14252b,0.38,0.13,sd*0.1,{seg:8,segY:6,rough:0.4}));
+   box(g,0.24,0.03,0.18,0xe8eef2,-0.36,0.03,0,{rough:0.8});
+   const wings=[1,-1].map(sd=>{
+    const holder=new THREE.Group();holder.position.set(-0.02,0.1,sd*0.08);g.add(holder);
+    box(holder,0.36,0.025,0.66,0xffffff,0,0,sd*0.36,{rough:0.8});
+    box(holder,0.3,0.028,0.2,0xb8c7ce,0,0,sd*0.74,{rough:0.8});
+    return holder;});
+   g.scale.setScalar(0.92+(i%3)*0.12);
+   g.position.set((i%3-1)*1.05,Math.floor(i/3)*0.42-(i%2)*0.18,(i%2?0.85:-0.85)*Math.floor(i/2));
+   flock.add(g);gulls.push({g,wings,phase:i*1.35,baseY:g.position.y});}
+  animators.push(t=>{const a=t*0.07+2.2,r=10.6;
+   flock.position.set(Math.cos(a)*r,6.0+Math.sin(t*0.55)*0.35,Math.sin(a)*r);
+   flock.rotation.y=-a-Math.PI/2;
+   gulls.forEach(({g,wings,phase,baseY})=>{
+    const flap=Math.sin(t*7+phase)*0.55;
+    wings[0].rotation.x=flap;wings[1].rotation.x=-flap;
+    g.position.y=baseY+Math.sin(t*2.1+phase)*0.08;});});
  })();
  /* hạt lấp lánh quanh đảo */
  (function sparkles(){
@@ -2632,7 +2801,7 @@ if(!window.THREE||window.B3)return;
   g.lineWidth=owned?18:10;g.strokeRect(6,6,500,500);
   g.textAlign="center";g.textBaseline="middle";
   g.font=isResort?"150px sans-serif":"118px sans-serif";
-  g.fillText(isResort?"🌴":cell.group?GROUPS[cell.group].flag:(cellIcon(cell)||"★"),256,isResort?172:168);
+  g.fillText(isResort?"🏖️":cell.group?GROUPS[cell.group].flag:(cellIcon(cell)||"★"),256,isResort?172:168);
   /* tên phía trong số thuê, một dòng chữ to */
   g.fillStyle=isResort?"#074b63":"#14252b";
   fitFont(g,cell.name.toUpperCase(),476,66,"800","'Be Vietnam Pro',sans-serif");
@@ -2753,6 +2922,28 @@ if(!window.THREE||window.B3)return;
  const diceHit=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.5,1.5),
   new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
  diceHit.position.set(0,0.7,1.55);scene.add(diceHit);
+ /* Chữ nhắc tung ở giữa quảng trường: THREE.Sprite luôn quay mặt về camera
+    (billboard) nên xoay bàn góc nào chữ cũng đọc xuôi, không ngược/lật. */
+ const rollPromptCv=document.createElement("canvas");rollPromptCv.width=1200;rollPromptCv.height=470;
+ const drawRollPrompt=()=>{const g=rollPromptCv.getContext("2d");g.clearRect(0,0,1200,470);
+  const grad=g.createLinearGradient(0,0,0,470);
+  grad.addColorStop(0,"#ff8a5c");grad.addColorStop(0.55,"#f2603c");grad.addColorStop(1,"#d93a22");
+  g.beginPath();g.roundRect(16,16,1168,438,92);g.fillStyle=grad;g.fill();
+  g.lineWidth=12;g.strokeStyle="#ffd166";g.stroke();
+  g.beginPath();g.roundRect(38,38,1124,394,74);g.lineWidth=4;
+  g.strokeStyle="rgba(255,255,255,.75)";g.stroke();
+  g.fillStyle="#ffffff";g.textAlign="center";g.textBaseline="middle";
+  g.shadowColor="rgba(120,25,0,.45)";g.shadowOffsetY=5;
+  ["Đến lượt bạn,","bấm vào đây","để tung xúc sắc"].forEach((line,i)=>{
+   fitFont(g,line,1060,i===0?158:148,"800","'Baloo 2','Be Vietnam Pro',sans-serif");
+   g.fillText(line,600,98+i*132);});};
+ drawRollPrompt();
+ const rollPromptTex=sharpTex(rollPromptCv);
+ labelRedraws.push(()=>{drawRollPrompt();rollPromptTex.needsUpdate=true;});
+ const rollPrompt=new THREE.Sprite(new THREE.SpriteMaterial(
+  {map:rollPromptTex,transparent:true,depthTest:false,depthWrite:false}));
+ rollPrompt.scale.set(4.9,1.92,1);rollPrompt.position.set(0,1.88,0);
+ rollPrompt.renderOrder=26;rollPrompt.visible=false;scene.add(rollPrompt);
  let diceRolling=false,diceVals=[1,1];
  /* FACE_ORDER [+x,-x,+y,-y,+z,-z]=[3,4,1,6,2,5]. Muốn mặt v lên trên (+y):
     1:+y giữ nguyên · 6:-y quay x π · 2:+z quay x -π/2 · 5:-z quay x +π/2
@@ -2761,6 +2952,10 @@ if(!window.THREE||window.B3)return;
  animators.push((t,dt)=>{
   const canRoll=!preview&&typeof G!=="undefined"&&G&&!busy&&G.winnerId===null&&
    ((G.awaitingRoll&&!G.pending)||(G.pending&&G.pending.kind==="islandChoice"))&&isMine(actorOf(G));
+  rollPrompt.visible=canRoll;
+  if(canRoll){const pulse=REDUCED?1:1+Math.sin(t*3.2)*0.025;
+   rollPrompt.scale.set(4.9*pulse,1.92*pulse,1);
+   rollPrompt.position.y=REDUCED?1.88:1.88+Math.sin(t*2.6)*0.07;}
   diceMeshes.forEach(d=>d.material.forEach(m=>{
    m.emissive=new THREE.Color(0xf2b01e);
    m.emissiveIntensity=canRoll?0.35+0.25*Math.sin(t*6):0;}));
@@ -3069,22 +3264,22 @@ if(!window.THREE||window.B3)return;
   return g;}
  function makeResort(oc,ownerColor){
   const g=new THREE.Group();
-  box(g,0.86,0.055,0.58,0xe8dcc0,0,0.028,-0.1,{rough:0.95,receive:true});
-  for(let i=0;i<6;i++)box(g,0.82,0.018,0.035,0xc9a876,0,0.062,-0.34+i*0.1,{rough:0.95});
-  const hut=makeHouse(1.02,0xfff8ec,oc,{flower:0xf2b01e});
-  hut.position.set(-0.19,0.05,-0.17);g.add(hut);
-  const palm=makePalm(0.88);palm.position.set(0.32,0.04,-0.24);palm.rotation.y=0.7;g.add(palm);
-  const palm2=makePalm(0.62);palm2.position.set(-0.42,0.04,0.08);palm2.rotation.y=2.4;g.add(palm2);
-  cyl(g,0.21,0.23,0.07,0xffffff,0.2,0.075,0.03,{seg:24,rough:0.7});
-  const pool=cyl(g,0.185,0.185,0.04,0x35c4e8,0.2,0.105,0.03,
+  box(g,0.84,0.055,0.5,0xe8dcc0,0,0.028,-0.14,{rough:0.95,receive:true});
+  for(let i=0;i<6;i++)box(g,0.8,0.018,0.032,0xc9a876,0,0.062,-0.34+i*0.085,{rough:0.95});
+  /* ô biển bỏ hết cây dừa: nhận diện bằng mặt biển xanh/sóng/cát trên ô,
+     hồ bơi nhỏ và ô dù nhỏ ở góc — không che nhà, chữ hay mức tiền thuê */
+  const hut=makeHouse(0.92,0xfff8ec,oc,{flower:0xf2b01e});
+  hut.position.set(-0.2,0.05,-0.19);g.add(hut);
+  cyl(g,0.19,0.21,0.07,0xffffff,0.22,0.075,-0.01,{seg:24,rough:0.7});
+  const pool=cyl(g,0.165,0.165,0.04,0x35c4e8,0.22,0.105,-0.01,
    {seg:24,rough:0.16,metal:0.08,emissive:0x0b6e8c,ei:0.32});
   pool.scale.z=0.78;
-  part(g,torGeo(0.17,0.018,28),mat(0xffffff,0.5,{opacity:0.85}),0.2,0.13,0.03,
+  part(g,torGeo(0.15,0.018,28),mat(0xffffff,0.5,{opacity:0.85}),0.22,0.13,-0.01,
    {rx:Math.PI/2,sz:0.78});
-  const umb=makeUmbrella(0.34,ownerColor);umb.position.set(0.38,0.05,0.0);
+  const umb=makeUmbrella(0.18,ownerColor);umb.position.set(0.35,0.05,0.06);
   umb.rotation.z=-0.07;g.add(umb);
   [-0.02,0.14].forEach((x,i)=>{
-   const chair=new THREE.Group();chair.position.set(x,0.07,0.16);
+   const chair=new THREE.Group();chair.position.set(x,0.07,0.07);
    chair.rotation.y=i?0.25:-0.2;g.add(chair);
    box(chair,0.11,0.025,0.24,i?0xffffff:oc,0,0.045,0,{rough:0.75,shadow:true});
    const back=box(chair,0.11,0.025,0.16,i?oc:0xffffff,0,0.1,-0.14,{rough:0.75});
@@ -3098,8 +3293,9 @@ if(!window.THREE||window.B3)return;
   const board=new THREE.Mesh(new THREE.ExtrudeGeometry(boardShape,
    {depth:0.025,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.006,bevelSegments:1}),
    mat(oc,0.5));
-  board.position.set(-0.43,0.05,-0.22);board.rotation.z=0.18;board.castShadow=true;g.add(board);
-  box(g,0.035,0.42,0.012,0xffffff,-0.475,0.32,-0.185,{rz:0.18,rough:0.55});
+  board.position.set(-0.41,0.05,-0.27);board.scale.setScalar(0.82);
+  board.rotation.z=0.18;board.castShadow=true;g.add(board);
+  box(g,0.03,0.34,0.012,0xffffff,-0.445,0.27,-0.235,{rz:0.18,rough:0.55});
   return g;}
  const ownerFlags=[];
  function buildFor(cell,prop,ownerColor){
@@ -3125,23 +3321,23 @@ if(!window.THREE||window.B3)return;
   if(cell.type==="resort"){
    g.add(makeResort(oc,ownerColor));
   }else if(prop.level===1){ /* cottage vườn */
-   const h=makeHouse(1.02,0xfff8ec,oc);h.position.set(0,0,-0.17);g.add(h);
-   const tree=makeTree(0.48,cell.idx);tree.position.set(0.34,0,-0.28);g.add(tree);
-   [-0.34,0.34].forEach(x=>{const f=makeFlowerCluster(0.72);
-    f.position.set(x,0,0.08);g.add(f);});
+   const h=makeHouse(0.94,0xfff8ec,oc);h.position.set(0,0,-0.19);g.add(h);
+   const tree=makeTree(0.42,cell.idx);tree.position.set(0.32,0,-0.3);g.add(tree);
+   [-0.34,0.34].forEach(x=>{const f=makeFlowerCluster(0.62);
+    f.position.set(x,0,0.03);g.add(f);});
   }else if(prop.level===2){ /* hai townhouse nhỏ khác tông tường */
-   const h1=makeHouse(0.86,0xfff8ec,oc);h1.position.set(-0.22,0,-0.18);g.add(h1);
-   const h2=makeHouse(0.86,0xffe9c9,shade(oc,0.82),{flower:0xf2b01e});
-   h2.position.set(0.22,0,-0.18);g.add(h2);
-   box(g,0.72,0.035,0.09,0x2e8b4a,0,0.045,0.1,{rough:0.95});
-   for(let i=0;i<3;i++){const f=makeFlowerCluster(0.48);
-    f.position.set(-0.24+i*0.24,0.055,0.1);g.add(f);}
+   const h1=makeHouse(0.8,0xfff8ec,oc);h1.position.set(-0.21,0,-0.2);g.add(h1);
+   const h2=makeHouse(0.8,0xffe9c9,shade(oc,0.82),{flower:0xf2b01e});
+   h2.position.set(0.21,0,-0.2);g.add(h2);
+   box(g,0.68,0.035,0.08,0x2e8b4a,0,0.045,0.05,{rough:0.95});
+   for(let i=0;i<3;i++){const f=makeFlowerCluster(0.44);
+    f.position.set(-0.24+i*0.24,0.055,0.05);g.add(f);}
   }else if(prop.level===3){
-   const t=makeTownhouse(oc);t.position.set(0,0,-0.16);g.add(t);
+   const t=makeTownhouse(oc);t.scale.setScalar(0.88);t.position.set(0,0,-0.2);g.add(t);
   }else if(prop.level===4){
-   const h=makeHotel(oc,ownerColor);h.position.set(0,0,-0.22);g.add(h);
+   const h=makeHotel(oc,ownerColor);h.scale.setScalar(0.84);h.position.set(0,0,-0.24);g.add(h);
   }else if(prop.level>=5){
-   const l=makeLandmark(oc);l.scale.setScalar(0.86);l.position.set(0,0,-0.17);g.add(l);
+   const l=makeLandmark(oc);l.scale.setScalar(0.78);l.position.set(0,0,-0.19);g.add(l);
   }
   if(prop.level>=1&&prop.level<=3){
    for(let i=0;i<prop.level;i++){
@@ -3559,6 +3755,13 @@ if(!window.THREE||window.B3)return;
    lastDrag=now;}});
  function pickTile(e){
   const rect=el.getBoundingClientRect();
+  if(rollPrompt.visible){ /* bấm vào chữ giữa bàn = tung xúc xắc */
+   const c=rollPrompt.position.clone().project(camera);
+   if(c.z<1){const sx=(c.x*.5+.5)*rect.width+rect.left,sy=(-c.y*.5+.5)*rect.height+rect.top;
+    const distCam=camera.position.distanceTo(rollPrompt.position);
+    const pxPerUnit=rect.height/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*distCam);
+    if(Math.abs(e.clientX-sx)<=rollPrompt.scale.x*pxPerUnit/2+6&&
+       Math.abs(e.clientY-sy)<=rollPrompt.scale.y*pxPerUnit/2+6)return "dice";}}
   const mouse=new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,
    -((e.clientY-rect.top)/rect.height)*2+1);
   const ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);
